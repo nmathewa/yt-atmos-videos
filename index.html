@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atmospheric and Earth Science Videos</title>
+<style>
+  :root { --line:#333; --dim:#999; --blue:#58c4dd; --yellow:#ffff00; --green:#83c167; --orange:#ff9d3c; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#000; color:#fff; font:15px/1.45 system-ui, sans-serif; }
+  header { padding:22px 24px 14px; border-bottom:1px solid var(--line); }
+  h1 { margin:0; font:400 28px "Latin Modern Roman", "Computer Modern", Georgia, serif; }
+  #summary { color:var(--dim); margin-top:2px; }
+  .layout { display:grid; grid-template-columns:280px 1fr; align-items:start; }
+  nav { position:sticky; top:0; max-height:100vh; overflow:auto; padding:14px 12px; border-right:1px solid var(--line); }
+  nav button { display:flex; justify-content:space-between; gap:8px; width:100%; text-align:left; background:none; border:0;
+    color:#fff; font:inherit; padding:5px 10px; border-radius:6px; cursor:pointer; }
+  nav button span:last-child { color:var(--dim); }
+  nav button:hover { background:#161616; }
+  nav button[aria-current="true"] { outline:1px solid var(--blue); color:var(--blue); }
+  nav .topic { padding-left:26px; font-size:14px; }
+  nav button:disabled { color:#666; cursor:default; background:none; }
+  nav button:disabled span:last-child { color:#666; }
+  main { padding:14px 24px 60px; min-width:0; }
+  .tools { display:flex; gap:10px; flex-wrap:wrap; }
+  input, select { background:#000; color:#fff; border:1px solid var(--line); border-radius:6px; padding:7px 10px; font:inherit; }
+  input { flex:1; min-width:200px; }
+  h2 { font:400 21px "Latin Modern Roman", "Computer Modern", Georgia, serif; margin:28px 0 12px;
+    border-bottom:1px solid var(--line); padding-bottom:5px; }
+  h2 small { color:var(--dim); font-size:14px; margin-left:8px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(170px, 1fr)); gap:16px; }
+  .card { background:none; border:1px solid var(--line); border-radius:8px; padding:0; color:inherit; font:inherit;
+    text-align:left; cursor:pointer; overflow:hidden; display:flex; flex-direction:column; }
+  .card:hover, .card:focus-visible { border-color:var(--blue); }
+  .card img { width:100%; aspect-ratio:9/16; object-fit:contain; display:block; border-bottom:1px solid var(--line); }
+  .card div { padding:8px 10px 10px; }
+  .meta { color:var(--dim); font-size:12.5px; }
+  .title { margin:2px 0 4px; }
+  .ok { color:var(--green); } .todo { color:var(--orange); } .na { color:var(--dim); }
+  .empty { color:var(--dim); margin-top:30px; }
+  dialog { background:#000; color:#fff; border:1px solid var(--line); border-radius:10px; padding:14px; max-width:96vw; }
+  dialog::backdrop { background:rgba(0,0,0,.85); }
+  dialog video { display:block; margin:0 auto; max-height:78vh; max-width:92vw; }
+  dialog.tall { width:min(480px, 96vw); }
+  dialog.wide { width:min(1100px, 96vw); }
+  .bar { display:flex; justify-content:space-between; gap:8px; margin-top:10px; }
+  .bar button { background:none; color:#fff; border:1px solid var(--line); border-radius:6px; padding:6px 14px; cursor:pointer; }
+  .bar button:disabled { opacity:.35; cursor:default; }
+  #p-title { margin:0 0 10px; }
+  dialog.tall.has-funds { width:min(760px, 96vw); }
+  .stage { display:flex; gap:14px; justify-content:center; align-items:flex-start; }
+  .stage video { min-width:0; margin:0; }
+  #funds { width:230px; flex:none; max-height:78vh; overflow:auto; }
+  #funds[hidden] { display:none; }
+  #funds h3 { margin:0 0 8px; font:400 17px "Latin Modern Roman", "Computer Modern", Georgia, serif; color:var(--yellow); }
+  #funds button { display:flex; gap:10px; align-items:center; width:100%; margin-bottom:8px; padding:6px; text-align:left;
+    background:none; color:#fff; border:1px solid var(--line); border-radius:8px; font:inherit; cursor:pointer; }
+  #funds button:hover, #funds button[aria-current="true"] { border-color:var(--blue); }
+  #funds img { width:48px; aspect-ratio:9/16; object-fit:contain; flex:none; }
+  @media (max-width:760px) {
+    .layout { grid-template-columns:1fr; }
+    .stage { flex-direction:column; align-items:stretch; }
+    .stage video { margin:0 auto; max-height:60vh; }
+    #funds { width:auto; max-height:none; }
+    nav { position:static; max-height:40vh; border-right:0; border-bottom:1px solid var(--line); }
+    main { padding:12px; }
+    .grid { grid-template-columns:repeat(auto-fill, minmax(140px, 1fr)); }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Atmospheric and Earth Science Videos</h1>
+  <div id="summary"></div>
+</header>
+<div class="layout">
+  <nav id="nav" aria-label="Categories"></nav>
+  <main>
+    <div class="tools">
+      <input id="search" type="search" placeholder="Search title, exercise or topic" aria-label="Search">
+      <select id="status" aria-label="Review status">
+        <option value="">All videos</option>
+        <option value="true">Checked</option>
+        <option value="false">Not checked</option>
+      </select>
+    </div>
+    <div id="list"></div>
+  </main>
+</div>
+<dialog id="player">
+  <p id="p-title"></p>
+  <div class="stage">
+    <video id="video" controls playsinline></video>
+    <aside id="funds" aria-label="Related fundamentals"></aside>
+  </div>
+  <div class="bar">
+    <button id="prev">Previous</button>
+    <button id="close">Close</button>
+    <button id="next">Next</button>
+  </div>
+</dialog>
+<script src="catalog.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const data = window.CATALOG;
+let subject = "", topic = "", shown = [], current = 0;
+
+const el = (tag, cls, text) => {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+};
+const clock = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+const badge = v => v.checked === null ? ["na", "Status not recorded"] : v.checked ? ["ok", "Checked"] : ["todo", "Not checked"];
+const count = (s, t) => data.videos.filter(v => (!s || v.subject === s) && (!t || v.topic === t)).length;
+
+function navButton(label, s, t, cls) {
+  const b = el("button", cls), n = count(s, t);
+  b.append(el("span", "", label), el("span", "", n));
+  b.disabled = n === 0;
+  b.setAttribute("aria-current", s === subject && t === topic);
+  b.onclick = () => { subject = s; topic = t; render(); scrollTo(0, 0); };
+  return b;
+}
+
+function renderNav() {
+  $("nav").replaceChildren(navButton("All subjects", "", ""));
+  for (const s of data.subjects) {
+    $("nav").append(navButton(s.name, s.name, ""));
+    for (const t of s.topics) $("nav").append(navButton(t, s.name, t, "topic"));
+  }
+}
+
+function card(v, i) {
+  const b = el("button", "card"), img = el("img"), body = el("div"), [cls, word] = badge(v);
+  img.src = v.thumb; img.alt = ""; img.loading = "lazy";
+  body.append(el("div", "meta", v.label + " · " + clock(v.seconds)), el("div", "title", v.title), el("div", "meta " + cls, word));
+  body.querySelectorAll("div").forEach(d => d.style.padding = "0");
+  b.append(img, body);
+  b.onclick = () => open(i);
+  return b;
+}
+
+function render() {
+  const q = $("search").value.trim().toLowerCase(), st = $("status").value;
+  shown = data.videos.filter(v =>
+    (!subject || v.subject === subject) && (!topic || v.topic === topic) &&
+    (!st || String(v.checked) === st) &&
+    (!q || [v.title, v.label, v.topic, v.subject].join(" ").toLowerCase().includes(q)));
+  renderNav();
+  const groups = new Map();
+  shown.forEach((v, i) => {
+    if (!groups.has(v.topic)) groups.set(v.topic, []);
+    groups.get(v.topic).push(card(v, i));
+  });
+  $("list").replaceChildren();
+  for (const [name, cards] of groups) {
+    const h = el("h2", "", name), grid = el("div", "grid");
+    h.append(el("small", "", cards.length + (cards.length === 1 ? " video" : " videos")));
+    grid.append(...cards);
+    $("list").append(h, grid);
+  }
+  if (!shown.length) $("list").append(el("p", "empty", "No videos match."));
+}
+
+function open(i) {
+  current = i;
+  const v = shown[i];
+  const needs = (v.needs || []).map(r => data.videos.find(x => x.id === r));
+  $("player").className = (v.tall ? "tall" : "wide") + (needs.length ? " has-funds" : "");
+  $("funds").hidden = !needs.length;
+  $("funds").replaceChildren(el("h3", "", "Fundamentals"),
+    ...(needs.length ? [fundButton(v, v)] : []), ...needs.map(f => fundButton(f, v)));
+  play(v);
+  $("prev").disabled = i === 0;
+  $("next").disabled = i === shown.length - 1;
+  if (!$("player").open) $("player").showModal();
+  $("video").play().catch(() => {});
+}
+
+function play(v) {
+  $("p-title").textContent = v.label + ": " + v.title + " (" + badge(v)[1].toLowerCase() + ")";
+  $("video").poster = v.thumb;
+  $("video").src = v.src;
+  for (const b of $("funds").querySelectorAll("button")) b.setAttribute("aria-current", b.dataset.src === v.src);
+}
+
+// One button per refresher, plus one that returns to the chosen reel.
+function fundButton(f, reel) {
+  const b = el("button"), img = el("img"), text = el("span");
+  img.src = f.thumb; img.alt = "";
+  text.textContent = f === reel ? "Back to " + reel.label : f.title + " · " + clock(f.seconds);
+  b.dataset.src = f.src;
+  b.append(img, text);
+  b.onclick = () => { play(f); $("video").play().catch(() => {}); };
+  return b;
+}
+
+$("prev").onclick = () => open(current - 1);
+$("next").onclick = () => open(current + 1);
+$("close").onclick = () => $("player").close();
+$("player").addEventListener("close", () => $("video").pause());
+$("search").oninput = render;
+$("status").onchange = render;
+
+if (data) {
+  const todo = data.videos.filter(v => v.checked === false).length;
+  $("summary").textContent = data.videos.length + " videos, " +
+    Math.round(data.videos.reduce((a, v) => a + v.seconds, 0) / 60) + " minutes, " + todo + " not yet checked";
+  render();
+}
+</script>
+</body>
+</html>
